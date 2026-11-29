@@ -909,5 +909,86 @@ if(answers.some(v=>v!==null)){
   $('#startBtn').textContent = n===QUESTIONS.length ? '查看上次结果' : '继续上次（'+n+'/'+QUESTIONS.length+'）';
 }
 </script>
+
+<style id="hb-style">
+.hb-lock{max-height:430px !important;overflow:hidden !important;pointer-events:none !important;user-select:none !important;-webkit-mask-image:linear-gradient(#000 calc(100% - 110px), transparent) !important;mask-image:linear-gradient(#000 calc(100% - 110px), transparent) !important}
+body.hb-unlocked .hb-lock{max-height:none !important;overflow:visible !important;pointer-events:auto !important;user-select:auto !important;-webkit-mask-image:none !important;mask-image:none !important}
+body.hb-unlocked #hbCard{display:none !important}
+#hbCard{margin:26px 0;padding:22px 18px;border:1px solid rgba(192,48,28,.65);background:#14100E;color:#EDE6D8;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+#hbCard .hb-tag{display:inline-block;font-size:9.5px;letter-spacing:.18em;color:#E04A2E;border:1px solid rgba(224,74,46,.55);padding:3px 9px;margin-bottom:13px;font-family:ui-monospace,Menlo,monospace}
+#hbCard h3{margin:0 0 8px;font-size:19px;font-weight:600;letter-spacing:.03em;color:#EDE6D8;line-height:1.4}
+#hbCard p{margin:0;font-size:11.5px;line-height:1.9;color:#9A9084}
+#hbBuy{display:block;width:100%;margin-top:15px;padding:15px 8px;background:#C0301C;color:#F7F0E4;border:none;font-size:15px;font-weight:600;letter-spacing:.06em;cursor:pointer;font-family:inherit}
+#hbBuy.done{background:none;border:1px solid #C0301C;color:#E04A2E}
+.hb-sub{margin-top:9px !important;text-align:center;font-size:10.5px !important;line-height:1.8 !important}
+.hb-inp{display:flex;gap:6px;margin-top:16px}
+.hb-inp input{flex:1;min-width:0;background:none;border:1px solid rgba(237,230,216,.22);color:#EDE6D8;padding:11px;font-size:13px;letter-spacing:.24em;text-align:center;text-transform:uppercase;outline:none;font-family:ui-monospace,Menlo,monospace}
+.hb-inp button{padding:0 16px;background:#C0301C;color:#F7F0E4;border:none;font-size:11px;letter-spacing:.12em;cursor:pointer;font-family:inherit}
+#hbErr{color:#E04A2E;font-size:10.5px;margin-top:8px;min-height:13px;text-align:center}
+</style>
+<script id="hb-gate">
+(function(){
+  var CODE="OLYM28", LOCK="#resultBody", DESC="完整神格解读、逐题回放、以及你身上那股力量的用法", SHOP="https://www.xiaohongshu.com/user/profile/6492d8e0000000000f0059a3", SK="hb_ok_olympus-persona-quiz", POS="after";
+  function un(){ try{ return localStorage.getItem(SK)==='1'; }catch(e){ return false; } }
+  function setUn(){ try{ localStorage.setItem(SK,'1'); }catch(e){} }
+  var m=location.hash.match(/[#&]k=([A-Za-z0-9]+)/);
+  if(m && m[1].toUpperCase()===CODE){ setUn(); }
+  if(un()){ document.body.classList.add('hb-unlocked'); }
+  function build(){
+    var d=document.createElement('div');
+    d.id='hbCard';
+    d.innerHTML='<div class="hb-tag">完整报告 · 未解锁</div>'
+      +'<h3>你看到的是免费的这一半</h3>'
+      +'<p>'+DESC+'，都在这下面。</p>'
+      +'<button id="hbBuy">复制主页链接 · 去小红书解锁</button>'
+      +'<p class="hb-sub">复制后打开小红书，会跳到我主页<br>点私信把截图发我，0.89 给码，永久有效</p>'
+      +'<div class="hb-inp"><input id="hbCode" maxlength="8" placeholder="已有授权码"><button id="hbOk">解锁</button></div>'
+      +'<p id="hbErr"></p>';
+    return d;
+  }
+  function apply(){
+    if(un()) return;
+    var el=document.querySelector(LOCK);
+    if(!el) return;
+    if(el.dataset.hb==='1'){ if(!document.getElementById('hbCard')){ var w=document.querySelector('.hb-lock'); if(w){ w.parentNode.insertBefore(build(), w); } } return; }
+    el.dataset.hb='1';
+    var old=document.getElementById('hbCard');
+    if(old && old.parentNode) old.parentNode.removeChild(old);
+    if(POS==='after'){
+      el.classList.add('hb-lock');
+      el.parentNode.insertBefore(build(), el.nextSibling);
+    } else {
+      var wrap=document.createElement('div');
+      wrap.className='hb-lock';
+      el.parentNode.insertBefore(wrap, el);
+      var n=el;
+      while(n){ var nx=n.nextElementSibling; wrap.appendChild(n); n=nx; }
+      wrap.parentNode.insertBefore(build(), wrap);
+    }
+  }
+  document.addEventListener('click', function(e){
+    var t=e.target; if(!t||!t.id) return;
+    if(t.id==='hbBuy'){
+      try{ if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(SHOP); }catch(x){}
+      var ta=document.createElement('textarea'); ta.value=SHOP;
+      ta.style.cssText='position:fixed;opacity:0'; document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); }catch(x){}
+      document.body.removeChild(ta);
+      t.textContent='已复制 · 现在打开小红书'; t.classList.add('done');
+      setTimeout(function(){ t.textContent='复制主页链接 · 去小红书解锁'; t.classList.remove('done'); },3600);
+    }
+    if(t.id==='hbOk'){
+      var inp=document.getElementById('hbCode');
+      var v=((inp&&inp.value)||'').trim().toUpperCase();
+      if(v===CODE){ setUn(); document.body.classList.add('hb-unlocked'); }
+      else { var er=document.getElementById('hbErr'); if(er) er.textContent='码不对。没有的话，复制上面链接去小红书私信我'; }
+    }
+  });
+  apply();
+  setTimeout(apply,800);
+  setTimeout(apply,2000);
+  setInterval(apply,700);
+})();
+</script>
 </body>
 </html>
